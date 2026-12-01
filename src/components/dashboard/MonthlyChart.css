@@ -1,0 +1,16 @@
+.monthly-series-revenue { color: var(--green); }
+.monthly-series-expenses { color: var(--orange); }
+.monthly-series-netProfit { color: var(--purple); }
+
+.monthly-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.monthly-line-expenses { stroke-dasharray: 8 5; }
+.monthly-line-netProfit { stroke-dasharray: 2 5; }
+.monthly-point { fill: var(--panel); stroke: currentColor; stroke-width: 2; }
+.monthly-chart-hint { margin: 0 24px 16px; color: var(--muted); font-size: 12px; }
