@@ -13,4 +13,13 @@
 .monthly-line-expenses { stroke-dasharray: 8 5; }
 .monthly-line-netProfit { stroke-dasharray: 2 5; }
 .monthly-point { fill: var(--panel); stroke: currentColor; stroke-width: 2; }
+.monthly-point-control { cursor: pointer; }
+.monthly-point-target { fill: transparent; stroke: none; }
+.monthly-point-control:hover .monthly-point { fill: currentColor; }
+.monthly-point-control:focus-visible { outline: none; }
+.monthly-point-control:focus-visible .monthly-point-target { stroke: currentColor; stroke-width: 2; }
+.monthly-point-context { color: var(--muted); line-height: 1.6; }
+.monthly-point-values { display: grid; gap: 20px; margin: 24px 0; }
+.monthly-point-values dt { font-weight: 600; }
+.monthly-point-values dd { margin: 6px 0 0; color: var(--text); font-size: 24px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .monthly-chart-hint { margin: 0 24px 16px; color: var(--muted); font-size: 12px; }

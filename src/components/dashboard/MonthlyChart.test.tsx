@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import type { Month, Series } from '../../models';
 import { MonthlyChart } from './MonthlyChart';
@@ -38,7 +39,44 @@ it.each([1, 2])('keeps %i zero-activity months visible with finite coordinates a
   for (const name of ['Revenue', 'Expenses', 'Net profit']) {
     expect(points(name)).toHaveLength(count);
     expect(points(name).flat().every(Number.isFinite)).toBe(true);
-    expect(container.querySelectorAll(`[aria-label="${name} monthly line"] circle`)).toHaveLength(count);
+    expect(container.querySelectorAll(`[aria-label="${name} monthly line"] .monthly-point`)).toHaveLength(count);
   }
   expect(Boolean(screen.queryByText(/Only one month in this range/))).toBe(count === 1);
+});
+
+it('opens exact monthly figures on point click, including a loss, and restores keyboard focus on close', async () => {
+  const user = userEvent.setup();
+  render(<MonthlyChart months={months} series={series} currency="KES" />);
+  const point = screen.getByRole('button', { name: 'Show exact figures for 2026-03: Net profit KES -1,000.00' });
+  point.focus();
+  await user.click(point);
+  const dialog = screen.getByRole('dialog', { name: 'Monthly figures · March 2026' });
+  expect(within(dialog).getByText('KES 4,000.00')).toBeInTheDocument();
+  expect(within(dialog).getByText('KES 5,000.00')).toBeInTheDocument();
+  expect(within(dialog).getByText('KES -1,000.00')).toBeInTheDocument();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(point).toHaveFocus();
+});
+
+it.each(['Enter', ' '])('supports keyboard activation with %s and exact amounts beyond floating-point cents', key => {
+  render(<MonthlyChart months={[{ month: '2026-01', revenue: '999999999999999.99', expenses: '0.00', netProfit: '999999999999999.99' }]} series={['revenue']} currency="KES" />);
+  fireEvent.keyDown(screen.getByRole('button', { name: /Show exact figures for 2026-01: Revenue/ }), { key });
+  const dialog = screen.getByRole('dialog', { name: 'Monthly figures · January 2026' });
+  expect(within(dialog).getByText('KES 999,999,999,999,999.99')).toBeInTheDocument();
+  expect(within(dialog).queryByText('Expenses')).not.toBeInTheDocument();
+});
+
+it('shows overlapping zero points without hidden series and clears the dialog after filters change', async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<MonthlyChart months={months} series={['revenue', 'netProfit']} currency="KES" />);
+  await user.click(screen.getByRole('button', { name: 'Show exact figures for 2026-02: Net profit KES 0.00' }));
+  const dialog = screen.getByRole('dialog');
+  expect(within(dialog).getAllByText('KES 0.00')).toHaveLength(2);
+  expect(within(dialog).queryByText('Expenses')).not.toBeInTheDocument();
+  rerender(<MonthlyChart months={months} series={['revenue']} currency="KES" />);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Show exact figures for 2026-01: Revenue KES 10,000.00' }));
+  rerender(<MonthlyChart months={months.slice(1)} series={['revenue']} currency="KES" />);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
