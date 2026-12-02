@@ -1,0 +1,10 @@
+.recovery-codes{display:grid;gap:16px;min-width:0}
+.recovery-codes h3{display:flex;align-items:center;gap:10px;margin:0}
+.recovery-codes p{margin:0;line-height:1.6}
+.recovery-code-list{list-style:none;padding:14px;margin:0;display:grid;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px}
+.recovery-code-list code{font-size:clamp(.65rem,2.4vw,.85rem);overflow-wrap:anywhere;user-select:all}
+.recovery-acknowledgement{display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-size:.875rem;cursor:pointer}
+.recovery-acknowledgement input{width:18px;height:18px;flex-shrink:0;margin-top:2px;accent-color:var(--green)}
+.recovery-settings{max-width:680px}
+.recovery-settings>.recovery-codes{padding:24px}
+.auth-card:has(.recovery-codes){max-width:500px}
