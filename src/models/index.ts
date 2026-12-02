@@ -23,6 +23,7 @@ export interface Transaction extends RecordMeta {
 }
 export interface Snapshot { workspace: Workspace; projects: Project[]; categories: Category[]; transactions: Transaction[] }
 export interface Session { authenticated: boolean; setupRequired: boolean; csrfToken: string; csrfHeaderName: string; username?: string }
+export interface RecoveryCodeSet { username: string; codes: string[] }
 export interface Totals { revenue: string; expenses: string; netProfit: string }
 export interface Month extends Totals { month: string }
 export interface Report extends Totals { transactions: Transaction[]; count: number; months: Month[] }
